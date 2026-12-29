@@ -1,0 +1,10 @@
+{
+  "name": "LogiPyme WMS",
+  "short_name": "LogiPyme",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f5f7fa",
+  "theme_color": "#12345a",
+  "lang": "es",
+  "icons": []
+}

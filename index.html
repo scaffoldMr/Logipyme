@@ -1,7 +1,51 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'self';style-src 'self' 'unsafe-inline'"><title>LogiPyme WMS</title><meta name="theme-color" content="#14427a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><style>
-*{box-sizing:border-box}body{margin:0;font:16px system-ui,sans-serif;background:#eef1f5;color:#172336;padding:0 0 90px}header{background:#14427a;color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;font-weight:700}main{padding:12px;max-width:720px;margin:auto}
-.c{background:#fff;border-radius:10px;padding:12px;margin:8px 0}.g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.g .c{margin:0}.g b{display:block;font-size:1.25rem}
-button,input,select{font:inherit;min-height:46px;border-radius:8px;border:1px solid #bcc6d4;padding:8px 12px}input,select{width:100%;background:#fff}button{background:#14427a;color:#fff;border:0;margin:4px 4px 0 0}button.s{background:#dde4ee;color:#14427a}button.d{background:#b3261e}label{display:block;margin:8px 0}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;padding-bottom:env(safe-area-inset-bottom)}nav button{flex:1;margin:0;background:none;color:#14427a;padding:12px 0;font-size:.8rem}
-.v{border-left:6px solid #18794e}.a{border-left:6px solid #d99a00}.r{border-left:6px solid #b3261e}.bar{height:12px;border-radius:4px}.t{overflow-x:auto}table{border-collapse:collapse;font-size:.85rem;white-space:nowrap}td,th{border-bottom:1px solid #ddd;padding:8px;text-align:left}
-</style></head><body><header id="h">LogiPyme WMS</header><main id="m"></main><nav id="n" hidden></nav><script src="app.js"></script></body></html>
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#12345a"><meta name="description" content="Gestión logística e inventario para pymes chilenas">
+<link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="styles.css">
+<title>LogiPyme WMS</title>
+</head>
+<body>
+<div id="auth" class="auth-wrap">
+  <section class="auth-card">
+    <div class="brand-mark">LP</div><h1>LogiPyme <span>WMS</span></h1>
+    <p class="muted">Control logístico simple para tu empresa</p>
+    <div class="tabs"><button class="tab active" data-auth="login">Ingresar</button><button class="tab" data-auth="register">Crear cuenta</button></div>
+    <form id="authForm">
+      <label id="nameWrap" class="hidden">Nombre completo<input name="name" autocomplete="name"></label>
+      <label id="companyWrap" class="hidden">Empresa<input name="company" autocomplete="organization"></label>
+      <label>Nombre de usuario<input name="username" required minlength="3" autocomplete="username"></label>
+      <label>Contraseña<input name="password" type="password" required minlength="8" autocomplete="current-password"></label>
+      <button class="primary full" type="submit" id="authSubmit">Ingresar</button>
+    </form>
+    <p id="authMsg" class="message"></p><small>Los datos se guardan cifrados en este dispositivo. No se envían a servidores.</small>
+  </section>
+</div>
+<div id="app" class="app hidden">
+<header class="topbar"><div class="brand"><div class="brand-mark small">LP</div><div><b>LogiPyme WMS</b><small id="companyName"></small></div></div><div class="user-tools"><span id="userName"></span><button class="ghost" id="logout">Salir</button></div></header>
+<main id="main">
+<section class="page active" id="dashboard"><div class="page-head"><div><p class="eyebrow">RESUMEN GENERAL</p><h2>Panel de control</h2><p class="muted">Indicadores de tu operación logística.</p></div><span class="date-chip" id="today"></span></div>
+<div class="kpis" id="kpis"></div><div class="two-col"><article class="panel"><h3>Estado del inventario</h3><div id="stockChart" class="bars"></div></article><article class="panel"><h3>Rentabilidad de servicios</h3><div id="profitSummary"></div></article></div>
+</section>
+<section class="page" id="inventory"><div class="page-head"><div><p class="eyebrow">BODEGA</p><h2>Inventario</h2><p class="muted">Productos, existencias y movimientos.</p></div><button class="primary" id="addProduct">＋ Producto</button></div>
+<div class="toolbar"><input id="productSearch" placeholder="Buscar por SKU o nombre"><select id="stockFilter"><option value="all">Todos los productos</option><option value="low">Stock crítico</option></select></div>
+<div class="panel table-panel"><div class="table-wrap"><table><thead><tr><th>SKU / Producto</th><th>Bodega / Ubicación</th><th>Disponible</th><th>Costo unitario</th><th></th></tr></thead><tbody id="productRows"></tbody></table></div><p id="emptyProducts" class="empty hidden">Aún no hay productos registrados.</p></div>
+<div class="panel"><h3>Registrar movimiento</h3><form id="movementForm" class="form-grid"><label>Producto<select name="product" id="movementProduct" required></select></label><label>Tipo<select name="type"><option value="in">Entrada</option><option value="out">Salida</option></select></label><label>Cantidad<input name="qty" type="number" min="1" step="1" required></label><label>Referencia / motivo<input name="note" placeholder="Guía, orden, motivo..."></label><button class="primary">Registrar movimiento</button></form></div>
+<div class="panel"><h3>Historial de movimientos</h3><div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Producto</th><th>Movimiento</th><th>Cantidad</th><th>Responsable</th></tr></thead><tbody id="movementRows"></tbody></table></div></div>
+</section>
+<section class="page" id="transport"><div class="page-head"><div><p class="eyebrow">OPERACIONES</p><h2>Servicios de transporte</h2><p class="muted">Registra y controla tus servicios logísticos.</p></div><button class="primary" id="addService">＋ Servicio</button></div><div class="toolbar"><input id="serviceSearch" placeholder="Buscar servicio o cliente"><select id="serviceStatus"><option value="all">Todos los estados</option><option>Pendiente</option><option>Programado</option><option>En tránsito</option><option>Completado</option><option>Cancelado</option></select></div><div id="serviceList" class="service-list"></div></section>
+<section class="page" id="calculator"><div class="page-head"><div><p class="eyebrow">ANÁLISIS</p><h2>Calculadora de costos</h2><p class="muted">Estima costos, precio mínimo y margen real.</p></div></div>
+<div class="panel"><form id="calcForm" class="form-grid">
+<label>Kilómetros totales<input name="km" type="number" min="0" value="100" required></label><label>Rendimiento (km/l)<input name="efficiency" type="number" min="0.1" step=".1" required></label><label>Precio combustible (CLP/l)<input name="fuelPrice" type="number" min="0" required></label><label>Horas conductor<input name="hours" type="number" min="0" step=".5" value="4"></label><label>Costo hora conductor (CLP)<input name="hourCost" type="number" min="0" required></label><label>Mantención (CLP/km)<input name="maintenance" type="number" min="0" required></label><label>Peajes (CLP)<input name="tolls" type="number" min="0" value="0"></label><label>Otros gastos (CLP)<input name="other" type="number" min="0" value="0"></label><label>Costos indirectos (%)<input name="indirect" type="number" min="0" value="10"></label><label>Precio de venta (CLP)<input name="price" type="number" min="0" required></label><button class="primary">Calcular rentabilidad</button></form></div><div id="calcResult" class="result-grid"></div>
+</section>
+<section class="page" id="clients"><div class="page-head"><div><p class="eyebrow">RELACIONES COMERCIALES</p><h2>Clientes</h2><p class="muted">Directorio de clientes y tarifas acordadas.</p></div><button class="primary" id="addClient">＋ Cliente</button></div><div id="clientList" class="client-grid"></div></section>
+<section class="page" id="reports"><div class="page-head"><div><p class="eyebrow">INFORMACIÓN</p><h2>Reportes</h2><p class="muted">Descarga los datos de tu operación.</p></div></div><div class="report-grid"><article class="panel"><h3>Inventario disponible</h3><p>Productos y unidades por bodega.</p><button class="secondary" data-csv="products">Exportar CSV</button></article><article class="panel"><h3>Movimientos</h3><p>Historial de entradas y salidas.</p><button class="secondary" data-csv="movements">Exportar CSV</button></article><article class="panel"><h3>Servicios y costos</h3><p>Servicios, precio y rentabilidad estimada.</p><button class="secondary" data-csv="services">Exportar CSV</button></article><article class="panel"><h3>Rentabilidad por cliente</h3><p>Resumen agrupado por cliente.</p><button class="secondary" id="clientReport">Ver resumen</button></article></div><div class="panel" id="reportOutput"></div></section>
+<section class="page" id="settings"><div class="page-head"><div><p class="eyebrow">CONFIGURACIÓN</p><h2>Parámetros de empresa</h2><p class="muted">Los valores de ejemplo deben reemplazarse por tus tarifas reales.</p></div></div><div class="panel"><form id="settingsForm" class="form-grid"><label>Precio combustible (CLP/l)<input name="fuelPrice" type="number" min="0" required></label><label>Rendimiento vehículo (km/l)<input name="efficiency" type="number" min=".1" step=".1" required></label><label>Costo hora conductor (CLP)<input name="hourCost" type="number" min="0" required></label><label>Mantención (CLP/km)<input name="maintenance" type="number" min="0" required></label><label>Gastos administrativos (CLP)<input name="admin" type="number" min="0" required></label><label>Costos indirectos (%)<input name="indirect" type="number" min="0" required></label><label>Margen mínimo esperado (%)<input name="margin" type="number" min="0" max="99" required></label><label>Impuesto aplicable (%)<input name="tax" type="number" min="0" max="100" required></label><label>Moneda<select name="currency"><option value="CLP">Peso chileno (CLP)</option></select></label><button class="primary">Guardar parámetros</button></form><p class="hint">Valores iniciales ilustrativos: no representan tarifas de mercado ni datos reales.</p></div><div class="panel"><h3>Respaldo y cuenta</h3><p>El respaldo contiene los datos de esta empresa. Se cifra con la contraseña de la cuenta.</p><div class="actions"><button class="secondary" id="exportBackup">Exportar respaldo</button><label class="secondary file-btn">Importar respaldo<input type="file" id="importBackup" accept=".json,application/json" hidden></label><button class="danger-outline" id="deleteAccount">Eliminar cuenta y datos</button></div></div></section>
+</main>
+<nav class="bottom-nav" id="nav"><button class="active" data-page="dashboard"><b>⌂</b><span>Inicio</span></button><button data-page="inventory"><b>▦</b><span>Inventario</span></button><button data-page="transport"><b>⇄</b><span>Transporte</span></button><button data-page="calculator"><b>∑</b><span>Costos</span></button><button data-page="settings"><b>⚙</b><span>Más</span></button></nav>
+</div>
+<div id="modal" class="modal hidden"><div class="modal-card"><div class="modal-head"><h3 id="modalTitle"></h3><button class="icon-btn" id="closeModal">✕</button></div><div id="modalBody"></div></div></div>
+<div id="toast" class="toast"></div>
+<script src="app.js"></script>
+</body></html>
